@@ -26,6 +26,9 @@ class Debounce {
     }
   }
 
+  /// Whether an action of [key] still waits for its time.
+  static bool isActive(String key) => _actions[key]?.isActive ?? false;
+
   static void cancel(String key) {
     _actions[key]?.cancel();
     _actions.remove(key);

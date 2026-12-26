@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:appflowy_editor/src/editor/editor_component/service/ime/non_delta_input_service.dart';
+import 'package:appflowy_editor/src/editor/util/debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -215,5 +216,27 @@ void main() {
     inputService.currentTextEditingValue = value;
     final currentSelection = inputService.currentTextEditingValue?.selection;
     assert(currentSelection?.baseOffset == 100);
+  });
+
+  test('tells when the platform sent a text that is not applied yet', () async {
+    final inputService = NonDeltaTextInputService(
+      onInsert: (_) async => true,
+      onDelete: (_) async => true,
+      onReplace: (_) async => true,
+      onNonTextUpdate: (_) async => true,
+      onPerformAction: (_) async {},
+    );
+    expect(inputService.hasPendingInput, isFalse);
+
+    // Only mobile platforms wait, so the test does it as they do.
+    Debounce.debounce(
+      inputService.debounceKey,
+      const Duration(milliseconds: 10),
+      () {},
+    );
+    expect(inputService.hasPendingInput, isTrue);
+
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(inputService.hasPendingInput, isFalse);
   });
 }

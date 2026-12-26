@@ -26,6 +26,10 @@ abstract class TextInputService {
 
   bool get attached;
 
+  /// Whether the platform sent a text that is not in the document yet.
+  /// [attach] would drop it when the text of the document changed.
+  bool get hasPendingInput => false;
+
   void clearComposingTextRange();
 
   void updateCaretPosition(Size size, Matrix4 transform, Rect rect);

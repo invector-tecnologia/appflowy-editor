@@ -27,6 +27,9 @@ class NonDeltaTextInputService extends TextInputService with TextInputClient {
   bool get attached => _textInputConnection?.attached ?? false;
 
   @override
+  bool get hasPendingInput => Debounce.isActive(debounceKey);
+
+  @override
   AutofillScope? get currentAutofillScope => throw UnimplementedError();
 
   @override
