@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:string_validator/string_validator.dart';
 
-import '../../util/file_picker/file_picker_impl.dart';
 import 'base64_image.dart';
 
 enum ImageFromFileStatus {
@@ -111,7 +110,6 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
 
   final _textEditingController = TextEditingController();
   final _focusNode = FocusNode();
-  final _filePicker = FilePicker();
 
   // this value is either a path or base64 content
   // if the app is running on web, it will be base64 content
@@ -331,21 +329,18 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: () async {
-            final result = await _filePicker.pickFiles(
+            final file = await fp.FilePicker.pickFile(
               dialogTitle: '',
               type: kIsWeb ? fp.FileType.custom : fp.FileType.image,
               allowedExtensions: kIsWeb ? allowedExtensions : null,
-              withData: kIsWeb,
             );
-            if (result != null && result.files.isNotEmpty) {
-              setState(() {
-                final bytes = result.files.first.bytes;
-                if (kIsWeb && bytes != null) {
-                  _imagePathOrContent = base64String(bytes);
-                } else {
-                  _imagePathOrContent = result.files.first.path;
-                }
-              });
+            if (file == null) {
+              return;
+            }
+            final content =
+                kIsWeb ? base64String(await file.readAsBytes()) : file.path;
+            if (mounted) {
+              setState(() => _imagePathOrContent = content);
             }
           },
           child: Container(
